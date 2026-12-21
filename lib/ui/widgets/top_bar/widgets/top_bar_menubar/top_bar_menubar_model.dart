@@ -8,6 +8,7 @@ import 'package:gimelstudio/models/layer.dart';
 import 'package:gimelstudio/services/document_service.dart';
 import 'package:gimelstudio/services/evaluation_service.dart';
 import 'package:gimelstudio/services/export_service.dart';
+import 'package:gimelstudio/services/image_generator.dart';
 import 'package:gimelstudio/services/layers_service.dart';
 import 'package:stacked/stacked.dart';
 import 'package:stacked_services/stacked_services.dart';
@@ -49,6 +50,29 @@ class TopBarMenubarModel extends BaseViewModel {
     Document? document = await _documentsService.openDocument();
     if (document == null) return;
     _evaluationService.evaluate();
+  }
+
+  bool _generating = false;
+  bool get canGenerate => generatorScript != null;
+
+  Future<void> onGenerate() async {
+    final script = generatorScript;
+    if (script == null || _generating) return;
+    _generating = true;
+    try {
+      final path = await runGenerator(script);
+      if (path == null) return;
+      final document = await _documentsService.openDocumentFromPath(path);
+      if (document == null) throw const FormatException('Invalid image');
+      _evaluationService.evaluate();
+    } on Exception {
+      await _dialogService.showDialog(
+        title: 'Could not open generated image',
+        description: 'Check the configured Python script and its output file.',
+      );
+    } finally {
+      _generating = false;
+    }
   }
 
   /// Menu item and keybinding event to close the current document tab.
