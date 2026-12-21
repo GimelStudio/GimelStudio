@@ -51,6 +51,11 @@ class TopBarMenubar extends StackedView<TopBarMenubarModel> {
               shortcutText: 'Ctrl+O',
               shortcut: const SingleActivator(LogicalKeyboardKey.keyO, control: true),
             ),
+            if (viewModel.canGenerate)
+              MenuButton(
+                onTap: viewModel.onGenerate,
+                text: Text('Generate Image…', style: AppStyles.menuTextStyle),
+              ),
             MenuDivider(height: 2.0, color: Colors.white12),
             MenuButton(
               onTap: viewModel.onClose,
